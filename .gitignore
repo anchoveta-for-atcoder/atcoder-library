@@ -1,0 +1,10 @@
+# 公開するツールとライブラリだけを管理する。
+/*
+!/.gitignore
+!/README.md
+!/clear.py
+!/prepare.py
+!/test.py
+!/library/
+/library/*
+!/library/*.py
