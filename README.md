@@ -1,19 +1,32 @@
 # PythonでAtCoderのサンプルをテストする
 
-このMacでは追加インストール不要です。VS Codeで `atcoder` フォルダを開きます。
+VS Codeで `atcoder` フォルダを開きます。解答の実行環境は、▶ を押すファイルで選べます。仮想環境を手動で有効化する必要はありません。
+
+| 実行するファイル | 解答の実行環境 | ターミナルからの実行 |
+| --- | --- | --- |
+| `test.py` | PyPy（通常） | `python3 test.py` |
+| `test_cpython.py` | CPython | `python3 test.py --cpython` |
 
 1. `main.py` に解答を書きます。
 2. `tests/1.in` に「入力例 1」、`tests/1.out` に「出力例 1」の中身を貼ります。見出しは含めません。各ファイルを開いて ⌘A → ⌘V → ⌘S で置き換えて保存できます。
 3. 2つ目は `2.in` と `2.out`、3つ目は `3.in` と `3.out` のようにペアを作ります。
-4. `test.py` を開き、右上の ▶（Python ファイルを実行）を押します。ターミナルからも実行できます。
-
-```sh
-python3 test.py
-```
+4. `test.py` を開き、右上の ▶（Python ファイルを実行）を押します。結果の先頭に実行環境が表示されます。
 
 入力例と出力例が両方とも空のケースは、半角スペース・タブ・改行だけが残っていてもスキップします。すべて空なら `main.py` は起動せず、実行するケースがないことを表示して終了します。片方だけに内容があるペアは通常どおりテストします。
 
 解答を直したら保存して `test.py` を再実行します。
+
+## 仮想環境の作成（初回のみ）
+
+macOS で pyenv と CPython 3.11 が使える場合は、プロジェクト直下で次を実行します。仮想環境は Git の対象外です。
+
+```sh
+pyenv install -s pypy3.11-7.3.20
+PYENV_VERSION=pypy3.11-7.3.20 pyenv exec pypy3 -m venv .venv-pypy
+python3 -m venv .venv-cpython
+```
+
+CPython 用の仮想環境がない場合は、`--cpython` でテスターを起動した CPython を使えます。
 
 ## 提出用コードをコピーする
 

@@ -5,6 +5,7 @@
 !/clear.py
 !/prepare.py
 !/test.py
+!/test_cpython.py
 !/library/
 /library/*
 !/library/*.py

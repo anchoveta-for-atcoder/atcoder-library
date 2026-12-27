@@ -28,6 +28,7 @@ MEANING = {
 
 def options():
     parser = argparse.ArgumentParser(description="main.py を各サンプルで実行します。", allow_abbrev=False)
+    parser.add_argument("--cpython", action="store_true", help="解答を CPython で実行（通常は PyPy）")
     parser.add_argument("--clear", action="store_true", help="確認後に main.py と全入出力例の中身を消去")
     parser.add_argument("--time", type=float, default=2, help="制限時間（秒、初期値 2）")
     parser.add_argument("--memory", type=int, default=1024, help="メモリ制限（MiB、初期値 1024）")
@@ -131,7 +132,7 @@ def run_case(path, args):
     # 大量の print があってもテスターのメモリにため続けない。
     with path.open("rb") as source, tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         start = time.monotonic()
-        with subprocess.Popen([sys.executable, str(SOLUTION)], cwd=ROOT,
+        with subprocess.Popen([args.executable, str(SOLUTION)], cwd=ROOT,
                               stdin=source, stdout=out, stderr=err) as proc:
             try:
                 limit, elapsed, peak = monitor(proc, (out, err), start, args)
@@ -214,6 +215,14 @@ def main():
         print("実行するケースがありません。tests/1.in と tests/1.out に入出力例を貼ってください。")
         return 0
 
+    runtime = "CPython" if args.cpython else "PyPy"
+    args.executable = ROOT / f".venv-{runtime.lower()}" / "bin" / "python"
+    if not args.executable.is_file():
+        if args.cpython and sys.implementation.name == "cpython":
+            args.executable = sys.executable
+        else:
+            sys.exit(f"{runtime} の仮想環境がありません。README.md の作成手順を確認してください。")
+    print(f"実行環境 {runtime}", flush=True)
     mode = "完全一致" if args.strict else "通常"
     print(f"制限 {args.time:g} 秒 / {args.memory} MiB   出力判定 {mode}")
     passed = 0
