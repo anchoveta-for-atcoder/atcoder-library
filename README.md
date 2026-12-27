@@ -23,7 +23,7 @@ python3 test.py
 
 `*` の場合、提出時には対象ファイルの全文を結合します。`from library import last_le` と書くと、その関数を定義したファイルだけを結合します。各ファイルは単独で動くようにし、動作確認用の入出力は別の場所に置いてください。結合後は補助関数や定数も同じ名前空間に入るため、名前の重複に注意してください。
 
-ABC・ARC・AGC 本番で生成AIを使って作成したコードを利用する場合は、[公式ルール](https://info.atcoder.jp/entry/llm-rules-ja)を確認してください。2026年10月14日版では、開始前のWeb公開と提出コードへの参照URLの添付が必要です。URLは `main.py` の独立したコメント行に書くと提出時にも残ります。
+ライブラリを展開するとき、`prepare.py` が[公開リポジトリ](https://github.com/anchoveta-for-atcoder/atcoder-library)のURLをコメントに追加します。ライブラリを更新したら、コンテスト開始前に変更を GitHub に公開してください。ABC・ARC・AGC で生成AIを使って作成したコードを利用する際の条件は、[AtCoder公式ルール](https://info.atcoder.jp/entry/llm-rules-ja)で確認できます。
 
 ## めぐる式二分探索
 

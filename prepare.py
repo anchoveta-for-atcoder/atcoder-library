@@ -6,6 +6,7 @@ from pathlib import Path
 from textwrap import indent
 
 ROOT = Path(__file__).resolve().parent
+LIBRARY_URL = "https://github.com/anchoveta-for-atcoder/atcoder-library"
 
 
 def package_sources(names):
@@ -62,6 +63,9 @@ def build_source():
                 raise ValueError("ライブラリの import は独立した行に書いてください。")
             lines[i] = ""
     first = imports[0].lineno - 1
+    if not any(LIBRARY_URL in line and line.lstrip().startswith("#") for line in lines):
+        lines.insert(first, f"# Library: {LIBRARY_URL}\n")
+        first += 1
     if use_package:
         lines[first] = package_sources(names)
         return "".join(lines)
