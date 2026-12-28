@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/clear.py
+!/debug.py
 !/prepare.py
 !/test.py
 !/test_cpython.py
