@@ -9,6 +9,20 @@ ROOT = Path(__file__).resolve().parent
 LIBRARY_URL = "https://github.com/anchoveta-for-atcoder/atcoder-library"
 
 
+def uses_library(source):
+    """コメントや文字列を除き、提出前に展開が必要な import を検出する。"""
+    for node in ast.walk(ast.parse(source, "main.py")):
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            modules = [node.module]
+        else:
+            continue
+        if any(name.split(".")[0] in {"library", "meguru"} for name in modules):
+            return True
+    return False
+
+
 def package_sources(names):
     """公開名を調べ、対象のファイルを一度ずつ結合する。"""
     sources = []
@@ -110,6 +124,8 @@ if __name__ == "__main__":
         if not code.strip():
             raise ValueError("main.py が空です。")
         compile(code, "main.py", "exec")
+        if uses_library(code):
+            raise ValueError("ライブラリの import が残っています。from library import 関数名 の形式を使ってください。")
     except (OSError, ValueError, SyntaxError) as exc:
         raise SystemExit(f"提出コードを作れませんでした。{exc}")
 

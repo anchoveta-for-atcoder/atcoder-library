@@ -16,6 +16,8 @@ from decimal import Decimal, DecimalException
 from itertools import zip_longest
 from pathlib import Path
 
+import prepare
+
 ROOT = Path(__file__).resolve().parent
 TEST_DIR = ROOT / "tests"
 SOLUTION = ROOT / "main.py"
@@ -259,6 +261,33 @@ def has_sample_data(path):
     return False
 
 
+def find_interpreter(runtime):
+    executable = ROOT / f".venv-{runtime.lower()}" / "bin" / "python"
+    if executable.is_file():
+        return executable
+    if runtime == "CPython" and sys.implementation.name == "cpython":
+        return sys.executable
+    sys.exit(f"{runtime} の仮想環境がありません。README.md の作成手順を確認してください。")
+
+
+def offer_prepare():
+    try:
+        if not prepare.uses_library(SOLUTION.read_bytes()):
+            return
+    except (OSError, SyntaxError) as exc:
+        print(f"ライブラリの使用を確認できませんでした。提出前に prepare.py を実行してください。{exc}")
+        return
+
+    print("自作ライブラリを使っています。提出前に prepare.py で展開してください。")
+    try:
+        answer = input("今すぐ prepare.py を実行して提出コードをコピーしますか？ [y/N] ")
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return
+    if answer.strip().lower() == "y":
+        subprocess.run([sys.executable, str(ROOT / "prepare.py")], cwd=ROOT)
+
+
 def main():
     args = options()
     samples = sorted(p for p in TEST_DIR.glob("*") if p.suffix in (".in", ".out"))
@@ -280,12 +309,7 @@ def main():
         return 0
 
     runtime = "CPython" if args.cpython else "PyPy"
-    args.executable = ROOT / f".venv-{runtime.lower()}" / "bin" / "python"
-    if not args.executable.is_file():
-        if args.cpython and sys.implementation.name == "cpython":
-            args.executable = sys.executable
-        else:
-            sys.exit(f"{runtime} の仮想環境がありません。README.md の作成手順を確認してください。")
+    args.executable = find_interpreter(runtime)
     print(f"実行環境 {runtime}", flush=True)
     mode = "完全一致" if args.strict else "通常"
     if args.numeric:
@@ -323,7 +347,10 @@ def main():
         if error:
             print(f"  標準エラー出力（末尾）\n{error}")
     print(f"\n結果 {passed}/{len(names)} ケース成功")
-    return 0 if passed == len(names) else 1
+    if passed != len(names):
+        return 1
+    offer_prepare()
+    return 0
 
 
 if __name__ == "__main__":
